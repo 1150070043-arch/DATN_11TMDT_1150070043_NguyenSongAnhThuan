@@ -138,17 +138,20 @@ Khách mở hồ sơ của chính mình. API được phép trả dữ liệu h�
 
 DTO Secure hiện có: `id`, `email`, `fullName`, `phone`, `addressLine`, `avatarUrl`, `role`, `emailVerified`, `emailVerifiedAt`, `createdAt`. Không đánh dấu số điện thoại/địa chỉ của chính khách là lỗi chỉ vì đó là PII: đây là dữ liệu cần cho nghiệp vụ hồ sơ. Case tập trung vào trả dư trường không được phép.
 
+### Chọn request `me` trong Network
+
+- Kiểm tra thanh địa chỉ trước. `http://localhost:5173/profile` là hồ sơ **Baseline**. `http://localhost:5174/profile` là hồ sơ **Secure**. Nếu thanh địa chỉ chỉ hiện `localhost:5174`, bạn đang ở trang chủ Secure. Để làm lượt Baseline, mở [trang đăng nhập cổng 5173](http://localhost:5173/login), đăng nhập rồi mở [hồ sơ cổng 5173](http://localhost:5173/profile).
+- Trong **F12 → Network → Fetch/XHR**, nhập `me` vào ô lọc rồi tải lại trang hồ sơ. Cột **Name** thường chỉ hiện `me`. Bấm dòng **`me` có Status `200`**, rồi xem **Headers → General → Request URL** để xác nhận đường dẫn `/api/auth/me`. Với cấu hình mặc định, trang hồ sơ gọi API ở cổng `4001` (Baseline) hoặc `4002` (Secure). Trang kiểm tra TC09 gọi qua cổng của website.
+- Trên Secure, nếu thấy `me 401 → refresh 200 → me 200`, chọn dòng `me 200` sau `refresh`. Nếu tải xong mà chỉ có `me 401`, đăng nhập lại trên đúng cổng website và tải lại hồ sơ.
+
 ### 3.2. Thao tác bên Baseline 5173
 
 1. Mở `http://localhost:5173/login`; đăng nhập tài khoản khách như mục 1.3.
-2. Mở `http://localhost:5173/profile`. Quan sát giao diện hồ sơ hiển thị tên, email, điện thoại/địa chỉ; giao diện không có nghĩa đã hiển thị mọi trường server trả về.
-3. Mở F12 → **Network**, chọn **Fetch/XHR**, nhập `me` vào bộ lọc. Tải lại trang hồ sơ.
-4. Chọn request có đường dẫn **`/api/auth/me`**, không chọn `/api/auth/csrf`. Kiểm tra HTTP **200**.
-5. Trong **Preview/Response**, mở object `data` và tìm tên **`PasswordSecret`**. Không sao chép giá trị ra báo cáo, không chiếu nguyên response khi trình bày.
-6. Để có màn hình bằng chứng không chứa giá trị credential, mở `http://localhost:5173/lab/profile-exposure.html` trong cùng profile.
-7. Bấm **Kiểm tra dữ liệu API**. Trang đọc API cùng origin qua proxy của website và kiểm tra đúng database audit trước khi lấy hồ sơ.
-8. Quan sát dòng **PHÁT HIỆN DỮ LIỆU NHẠY CẢM**, bảng có hàng **PasswordSecret** với phân loại **NHẠY CẢM — không được trả về client**. Các trường nội bộ ngoài DTO cũng được đánh dấu.
-9. Ghi số trường, mode, HTTP status và Request ID trên trang. Chụp trang kiểm tra; trang chỉ hiển thị tên trường/phân loại, không hiển thị giá trị mật khẩu hoặc token.
+2. Mở `http://localhost:5173/profile` và xác nhận hồ sơ hiển thị bình thường.
+3. Chọn dòng `me 200` theo phần trên. Với cấu hình mặc định, **Headers → General → Request URL** hiện `http://localhost:4001/api/auth/me`.
+4. Mở [trang kiểm tra TC09 cổng 5173](http://localhost:5173/lab/profile-exposure.html) trong cùng profile trình duyệt. Bấm **Kiểm tra dữ liệu API**.
+5. Quan sát thông báo **PHÁT HIỆN DỮ LIỆU NHẠY CẢM** và hàng **PasswordSecret**. Bảng chỉ hiển thị tên trường và phân loại.
+6. Chụp trang kiểm tra và ghi mode, HTTP status, số trường và Request ID. Có thể dùng trực tiếp trang kiểm tra để lấy bằng chứng nếu khó tìm request trong Network.
 
 **Kết luận Baseline:** backend trả dư trường nhạy cảm dù giao diện hồ sơ không dùng đến nó. Chỉ che bằng giao diện chưa ngăn được người dùng kiểm tra response.
 
@@ -156,11 +159,13 @@ DTO Secure hiện có: `id`, `email`, `fullName`, `phone`, `addressLine`, `avata
 
 1. Mở `http://localhost:5174/login`; đăng nhập cùng tài khoản khách.
 2. Mở `http://localhost:5174/profile`. Xác nhận nghiệp vụ xem hồ sơ vẫn hoạt động.
-3. Mở F12 → Network → Fetch/XHR, lọc `me`, tải lại trang. Chọn `/api/auth/me`, xác nhận HTTP **200**.
+3. Chọn dòng `me 200` theo phần trên. Với cấu hình mặc định, **Headers → General → Request URL** hiện `http://localhost:4002/api/auth/me`.
 4. Mở `data` trong Preview/Response. Tìm `PasswordSecret` và `passwordSecret`: cả hai không được xuất hiện. Kiểm tra danh sách trường phù hợp DTO mục 3.1.
 5. Mở `http://localhost:5174/lab/profile-exposure.html` trong cùng profile; bấm **Kiểm tra dữ liệu API**.
 6. Quan sát **DTO ĐƯỢC GIỚI HẠN**, HTTP **200**, **0 trường nhạy cảm** và không có hàng ngoài DTO bị đánh dấu đỏ. Hồ sơ vẫn có ID/email hợp lệ; không phải response rỗng hoặc lỗi xác thực.
 7. Chụp trang kiểm tra và ghi Request ID, so cạnh ảnh Baseline.
+
+Nếu [health trên cổng 5174](http://localhost:5174/api/health) báo `mode: "secure"`, `database: "connected"` và `auditFixture: false`, bấm **Kiểm tra dữ liệu API → Kiểm tra hồ sơ Secure hiện tại** để kiểm tra DTO bằng phiên đăng nhập đang có. Kết quả ghi **database thường**. Để ghi ảnh cho lượt đối chiếu Baseline/Secure, dùng database audit ở cả hai bản.
 
 **Kết luận Secure:** API chỉ chọn trường cần cho hồ sơ và không đưa credential ra client. Hash mật khẩu vẫn là dữ liệu nhạy cảm, không được trả ra chỉ vì đã hash.
 
@@ -168,7 +173,7 @@ DTO Secure hiện có: `id`, `email`, `fullName`, `phone`, `addressLine`, `avata
 
 1. Mở một browser profile chưa đăng nhập, truy cập trang kiểm tra Secure và bấm kiểm tra. Phải báo **HTTP 401**, không hiện bảng và không báo DTO an toàn.
 2. Nếu API trả `429`, `500`, JSON lỗi hoặc thiếu ID/email hồ sơ, ghi **Chưa kết luận**; khắc phục rồi thử lại.
-3. Nếu mở trang helper bằng database thường, trang phải báo cần API audit và không tiếp tục lấy `/api/auth/me`.
+3. Nếu mở trang helper bằng database thường, nút kiểm tra audit phải báo cần API audit và dừng trước khi gọi `/api/auth/me`. Trên Secure, nút **Kiểm tra hồ sơ Secure hiện tại** chạy lượt kiểm tra DTO riêng.
 4. Nếu helper hiện “Cần kiểm tra DTO”, kiểm tra các trường mới thay vì tự đánh dấu đạt. Không coi “không có đúng tên PasswordSecret” là bảo đảm mọi trường đều an toàn.
 
 ### 3.5. Câu trình bày có thể dùng
@@ -199,7 +204,7 @@ npx playwright install chromium
 npm run test:security:business
 ```
 
-Lệnh tự mở demo server 5500 nếu chưa có; nếu đã chạy `npm run demo:security` thì dùng lại. Bộ test kiểm tra bằng Chromium thật: TC08 hai bản, TC09 hai bản, Baseline thiếu phiên, Secure thiếu phiên và helper từ chối database thường. Nó xác nhận Secure TC08 thực sự có request 200/phiên hợp lệ trước khi kết luận browser chặn đọc. Test database thường dùng response health giả lập, không đổi kết nối database thật.
+Lệnh tự mở demo server 5500 nếu chưa có; nếu đã chạy `npm run demo:security` thì dùng lại. Bộ test kiểm tra bằng Chromium thật: TC08 hai bản, TC09 hai bản, Baseline thiếu phiên, Secure thiếu phiên và lượt kiểm tra DTO riêng trên Secure với database thường. Nó xác nhận Secure TC08 thực sự có request 200/phiên hợp lệ trước khi kết luận browser chặn đọc. Test database thường dùng response giả lập, không đổi kết nối database thật.
 
 Kết quả: `reports/generated/security-business-results.json`; ảnh khi lỗi ở `reports/security-business/artifacts`. Không bật trace/HAR cho lượt này nếu không có quy trình che credential, vì response Baseline chứa PasswordSecret. Các report tự sinh được gitignore; không commit chúng. Report này là bằng chứng browser bổ sung, không tự nhập vào dashboard báo cáo 10 case hiện tại.
 

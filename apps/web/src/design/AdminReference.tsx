@@ -49,10 +49,10 @@ export function AdminPanel({ activeTab, onTabChange, children, syncLabel = 'Dữ
       </div>
 
       {/* Top Dedicated Admin Header: 64px, modern sleek obsidian/light bar */}
-      <header className="h-16 shrink-0 border-b border-slate-800/80 bg-[#0b101c] px-6 flex items-center justify-between z-30 shadow-md relative">
+      <header className="h-16 shrink-0 border-b border-slate-800/80 bg-[#0b101c] px-3 sm:px-6 flex items-center justify-between z-30 shadow-md relative">
         <div className="flex items-center gap-4">
           <BrandMark />
-          <div>
+          <div className="max-sm:sr-only">
             <div className="font-bold text-base text-white leading-tight flex items-center gap-2">
               <span>Thất Tịnh</span>
               <span className="text-slate-600 font-normal">/</span>
@@ -74,7 +74,7 @@ export function AdminPanel({ activeTab, onTabChange, children, syncLabel = 'Dữ
           </span>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {/* THEME TOGGLE: DARK / LIGHT / MIDNIGHT (Equal pure icon buttons) */}
           <div className="flex items-center bg-[#060a14]/90 border border-slate-800 rounded-xl p-1 gap-1 theme-switcher-group shadow-inner">
             <button
@@ -123,7 +123,7 @@ export function AdminPanel({ activeTab, onTabChange, children, syncLabel = 'Dữ
             <span className="font-medium text-slate-300">{syncLabel}</span>
           </div>
 
-          <div className="flex items-center gap-3.5 pl-4 border-l border-slate-800">
+          <div className="flex items-center gap-2 sm:gap-3.5 pl-2 sm:pl-4 border-l border-slate-800">
             <div className="w-8 h-8 rounded-lg bg-slate-850 border border-slate-700/80 flex items-center justify-center font-mono text-xs font-bold text-amber-400">
               AD
             </div>
@@ -142,20 +142,21 @@ export function AdminPanel({ activeTab, onTabChange, children, syncLabel = 'Dữ
       {/* Body: Slim Fixed Sidebar + Scrollable Main Content */}
       <div className="flex-1 flex overflow-hidden relative z-10">
         {/* Sidebar: 256px wide, sleek dark obsidian */}
-        <aside className="w-64 h-full shrink-0 border-r border-slate-800/80 bg-[#0b101c] flex flex-col overflow-y-auto select-none">
+        <aside className="w-16 md:w-64 h-full shrink-0 border-r border-slate-800/80 bg-[#0b101c] flex flex-col overflow-y-auto select-none">
           <nav className="flex-1 py-4 space-y-6">
             {/* Section 1: Business Operations */}
             <div>
-              <div className="px-4 mb-2 text-[11px] tracking-wider text-slate-500 uppercase font-mono font-bold">
+              <div className="max-md:sr-only px-4 mb-2 text-[11px] tracking-wider text-slate-500 uppercase font-mono font-bold">
                 Vận hành
               </div>
               <div className="space-y-1">
                 {businessTabs.map(([t, label, icon]) => (
                   <button
                     key={t}
+                    title={label}
                     aria-current={tab === t ? 'page' : undefined}
                     onClick={() => setTab(t)}
-                    className={`sidebar-link w-full flex items-center gap-3 px-3.5 py-2 text-sm transition-all text-left cursor-pointer rounded-lg mx-2 ${
+                    className={`sidebar-link w-full flex items-center justify-center md:justify-start gap-3 px-3.5 py-2 text-sm transition-all text-left cursor-pointer rounded-lg mx-2 ${
                       tab === t
                         ? 'active text-white bg-[#162036] font-semibold'
                         : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900/60'
@@ -172,7 +173,7 @@ export function AdminPanel({ activeTab, onTabChange, children, syncLabel = 'Dữ
                     >
                       <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
                     </svg>
-                    <span className="truncate">{label}</span>
+                    <span className="max-md:sr-only truncate">{label}</span>
                   </button>
                 ))}
               </div>
@@ -180,16 +181,17 @@ export function AdminPanel({ activeTab, onTabChange, children, syncLabel = 'Dữ
 
             {/* Section 2: Security & Defense Center */}
             <div className="pt-4 border-t border-slate-800/80">
-              <div className="px-4 mb-2 flex items-center justify-between text-[11px] tracking-wider text-slate-500 uppercase font-mono font-bold">
+              <div className="max-md:sr-only px-4 mb-2 flex items-center justify-between text-[11px] tracking-wider text-slate-500 uppercase font-mono font-bold">
                 <span>An ninh & Kiểm toán</span>
               </div>
               <div className="space-y-1">
                 {securityTabs.map(([t, label, icon, badge]) => (
                   <button
                     key={t}
+                    title={label}
                     aria-current={tab === t ? 'page' : undefined}
                     onClick={() => setTab(t)}
-                    className={`sidebar-link w-full flex items-center justify-between px-3.5 py-2 text-sm transition-all text-left cursor-pointer rounded-lg mx-2 ${
+                    className={`sidebar-link w-full flex items-center justify-center md:justify-between px-3.5 py-2 text-sm transition-all text-left cursor-pointer rounded-lg mx-2 ${
                       tab === t
                         ? 'active text-white bg-[#162036] font-semibold'
                         : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900/60'
@@ -207,10 +209,10 @@ export function AdminPanel({ activeTab, onTabChange, children, syncLabel = 'Dữ
                       >
                         <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
                       </svg>
-                      <span className="truncate">{label}</span>
+                      <span className="max-md:sr-only truncate">{label}</span>
                     </div>
                     {badge && (
-                      <span className={`text-[11px] font-mono px-2 py-0.5 rounded font-bold flex items-center gap-1.5 ${
+                      <span className={`text-[11px] font-mono px-2 py-0.5 rounded font-bold hidden md:flex items-center gap-1.5 ${
                         badge.includes('10/10')
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                           : badge === 'LIVE'
@@ -234,8 +236,8 @@ export function AdminPanel({ activeTab, onTabChange, children, syncLabel = 'Dữ
         </aside>
 
         {/* Main Content Area: SCROLLABLE INDEPENDENTLY & FULL WIDTH with Tab Animation */}
-        <main className="flex-1 h-full overflow-y-auto bg-[#090d16] relative z-10">
-          <div key={tab} className="admin-tab-content p-6 md:p-8 lg:p-10 w-full max-w-none">
+        <main className="flex-1 min-w-0 h-full overflow-y-auto bg-[#090d16] relative z-10">
+          <div key={tab} className={`admin-tab-content py-6 md:py-8 lg:py-10 w-full max-w-none ${tab === 'overview' ? 'px-3 md:px-4 lg:px-5' : 'px-6 md:px-8 lg:px-10'}`}>
             {children ?? <>
             {tab === 'overview' && <AdminOverview />}
             {tab === 'orders' && <AdminOrders />}

@@ -114,12 +114,22 @@ test('TC09: a missing session cannot be reported as a safe DTO', async ({ page }
   await expect(page.locator('#fields')).toBeHidden();
 });
 
-test('TC09: a regular database cannot be inspected by the lab helper', async ({ page }) => {
-  let meRequested = false;
+test('TC09: a regular Secure database requires a separate DTO check', async ({ page }) => {
+  let profileRequests = 0;
   await page.route('**/api/health', route => route.fulfill({ json: { data: { mode: 'secure', database: 'connected', auditFixture: false } } }));
-  await page.route('**/api/auth/me', route => { meRequested = true; return route.fulfill({ status: 500 }); });
+  await page.route('**/api/auth/me', route => {
+    profileRequests += 1;
+    return route.fulfill({ json: { data: { id: 1, email: 'customer@example.test' } } });
+  });
   await page.goto('http://localhost:5174/lab/profile-exposure.html');
   await page.getByRole('button', { name: 'Kiểm tra dữ liệu API' }).click();
   await expect(page.locator('#status')).toContainText('Cần đúng API audit');
-  expect(meRequested).toBe(false);
+  await expect(page.locator('#fields')).toBeHidden();
+  expect(profileRequests).toBe(0);
+
+  await page.getByRole('button', { name: 'Kiểm tra hồ sơ Secure hiện tại' }).click();
+  await expect(page.locator('#status')).toContainText('DTO ĐƯỢC GIỚI HẠN');
+  await expect(page.locator('#metadata')).toContainText('HTTP 200 · database thường');
+  await expect(page.locator('#fields')).toBeVisible();
+  expect(profileRequests).toBe(1);
 });

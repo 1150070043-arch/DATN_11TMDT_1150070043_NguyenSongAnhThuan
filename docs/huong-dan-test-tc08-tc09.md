@@ -244,6 +244,8 @@ docker compose up -d --build web-baseline web-secure
 
 Lệnh trên chỉ cập nhật frontend theo stack đang dùng; không chuyển stack sang audit. Nếu đang dùng overlay riêng, giữ nguyên các tham số `-f ...` của máy đó trong lệnh build. Nếu chạy frontend bằng Vite, khởi động lại lệnh dev tương ứng. Không cần reset database, xóa Docker volume hoặc chạy lại file `BookGuard.sql` để nhận cập nhật này.
 
+Nếu trang TC09 Secure vẫn báo đúng câu **Cần đúng API audit cho website này**, mở [file script TC09 trên cổng 5174](http://localhost:5174/lab/profile-exposure.js?v=2) và tìm `Kiểm tra hồ sơ Secure hiện tại`. Nếu thiếu dòng này, kiểm tra lại frontend đang phục vụ cổng `5174`. Nếu có, mở lại trang TC09 trên đúng cổng với **F12 → Network → Disable cache** rồi thử lại.
+
 Chỉ khi bắt đầu demo TC08/TC09 mới chuẩn bị môi trường audit theo mục 1. Demo được kiểm thử với `http://localhost`, website 5173/5174, API 4001/4002 và trang giả 5500. Máy dùng hostname/port khác cần chạy môi trường lab đúng các địa chỉ này; helper cố ý từ chối địa chỉ khác thay vì tự đổi cấu hình đang có. Nếu port 5500 đang bận, dừng dịch vụ demo cũ hoặc giải phóng port trước khi chạy.
 
 Lệnh `npm run demo:security` dùng Node hiện có và không thêm package. Chỉ cài Chromium bằng `npx playwright install chromium` nếu muốn chạy bộ test browser tự động.

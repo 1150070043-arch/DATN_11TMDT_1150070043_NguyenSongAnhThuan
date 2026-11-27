@@ -19,7 +19,8 @@ async function inspectProfile(useRegularSecure) {
     secureButton.hidden = !regularSecure;
     if (health.auditFixture !== true && !(useRegularSecure && regularSecure)) {
       if (regularSecure) throw new Error('Cần đúng API audit để làm lượt đối chiếu. Bấm "Kiểm tra hồ sơ Secure hiện tại" để kiểm tra DTO trên database đang dùng.');
-      throw new Error('Cần đúng API audit cho website này (auditFixture: true). Chưa thể kết luận.');
+      if (expectedMode === 'secure') throw new Error('API Secure chưa trả trạng thái auditFixture hợp lệ. Xem /api/health trên cổng 5174.');
+      throw new Error('Cần đúng API audit trên Baseline 5173 (auditFixture: true). Xem /api/health.');
     }
     const response = await fetch('/api/auth/me', { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (response.status === 401) throw new Error('HTTP 401 — đăng nhập lại khách hàng trên website này rồi thử. Chưa thể kết luận.');
